@@ -111,7 +111,7 @@ tooltip:"Run TreeLayoutTool.py"
 
 macroScript Run_BenCGN_Arnold_AO_Max
 category:"BENCGNDEMO"
-buttonText:"BenCGN_Arnold_AO_Max_v1.0.5"
+buttonText:"Arnold AO Baker"
 tooltip:"Run BenCGN_Arnold_AO_Max_v1.0.5.mzp"
 (
     on execute do
@@ -122,7 +122,7 @@ tooltip:"Run BenCGN_Arnold_AO_Max_v1.0.5.mzp"
 
 macroScript Run_BenCGN_Map_Baker
 category:"BENCGNDEMO"
-buttonText:"BenCGN_Map_Baker_v1.0.1"
+buttonText:"Map Baker"
 tooltip:"Run BenCGN_Map_Baker_v1.0.1.mzp"
 (
     on execute do
@@ -188,10 +188,10 @@ def inject_cui_menu():
         act10 = bencgn_menu.addAction('TreeLayoutTool')
         act10.triggered.connect(lambda: pymxs.runtime.macros.run('BENCGNDEMO', 'Run_TreeLayoutTool'))
 
-        act11 = bencgn_menu.addAction('BenCGN_Arnold_AO_Max_v1.0.5')
+        act11 = bencgn_menu.addAction('Arnold AO Baker')
         act11.triggered.connect(lambda: pymxs.runtime.macros.run('BENCGNDEMO', 'Run_BenCGN_Arnold_AO_Max'))
 
-        act12 = bencgn_menu.addAction('BenCGN_Map_Baker_v1.0.1')
+        act12 = bencgn_menu.addAction('Map Baker')
         act12.triggered.connect(lambda: pymxs.runtime.macros.run('BENCGNDEMO', 'Run_BenCGN_Map_Baker'))
 
         menu_bar.addMenu(bencgn_menu)
