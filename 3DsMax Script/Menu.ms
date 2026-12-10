@@ -109,6 +109,28 @@ tooltip:"Run TreeLayoutTool.py"
     )
 )
 
+macroScript Run_BenCGN_Arnold_AO_Max
+category:"BENCGNDEMO"
+buttonText:"BenCGN_Arnold_AO_Max_v1.0.5"
+tooltip:"Run BenCGN_Arnold_AO_Max_v1.0.5.mzp"
+(
+    on execute do
+    (
+        try( fileIn @"D:\3dmax_bencgn\3dmax_bencgn\ArchTool\BenCGN_Arnold_AO_Max_v1.0.5.mzp" ) catch( messageBox (getCurrentException()) title:"BenCGN Arnold AO" )
+    )
+)
+
+macroScript Run_BenCGN_Map_Baker
+category:"BENCGNDEMO"
+buttonText:"BenCGN_Map_Baker_v1.0.1"
+tooltip:"Run BenCGN_Map_Baker_v1.0.1.mzp"
+(
+    on execute do
+    (
+        try( fileIn @"D:\3dmax_bencgn\3dmax_bencgn\ArchTool\BenCGN_Map_Baker_v1.0.1.mzp" ) catch( messageBox (getCurrentException()) title:"BenCGN Map Baker" )
+    )
+)
+
 -- Execute in a block to avoid top-level local declaration errors
 (
     -- Check 3ds Max version to use the correct Menu API
@@ -166,6 +188,12 @@ def inject_cui_menu():
         act10 = bencgn_menu.addAction('TreeLayoutTool')
         act10.triggered.connect(lambda: pymxs.runtime.macros.run('BENCGNDEMO', 'Run_TreeLayoutTool'))
 
+        act11 = bencgn_menu.addAction('BenCGN_Arnold_AO_Max_v1.0.5')
+        act11.triggered.connect(lambda: pymxs.runtime.macros.run('BENCGNDEMO', 'Run_BenCGN_Arnold_AO_Max'))
+
+        act12 = bencgn_menu.addAction('BenCGN_Map_Baker_v1.0.1')
+        act12.triggered.connect(lambda: pymxs.runtime.macros.run('BENCGNDEMO', 'Run_BenCGN_Map_Baker'))
+
         menu_bar.addMenu(bencgn_menu)
         print('Menu BENCGNDEMO mapped via PySide6 to Max 2025 QMenuBar.')
     except Exception as e:
@@ -208,6 +236,8 @@ QtCore.QTimer.singleShot(2500, inject_cui_menu)
             local item8 = menuMan.createActionItem "Run_BenCGN_Codex_Bridge" "BENCGNDEMO"
             local item9 = menuMan.createActionItem "Run_RenamePro" "BENCGNDEMO"
             local item10 = menuMan.createActionItem "Run_TreeLayoutTool" "BENCGNDEMO"
+            local item11 = menuMan.createActionItem "Run_BenCGN_Arnold_AO_Max" "BENCGNDEMO"
+            local item12 = menuMan.createActionItem "Run_BenCGN_Map_Baker" "BENCGNDEMO"
             
             newMenu.addItem item1 -1
             newMenu.addItem item2 -1
@@ -220,6 +250,8 @@ QtCore.QTimer.singleShot(2500, inject_cui_menu)
             newMenu.addItem item8 -1
             newMenu.addItem item9 -1
             newMenu.addItem item10 -1
+            newMenu.addItem item11 -1
+            newMenu.addItem item12 -1
 
             local subMenuItem = menuMan.createSubMenuItem menuName newMenu
             mainMenu.addItem subMenuItem -1
