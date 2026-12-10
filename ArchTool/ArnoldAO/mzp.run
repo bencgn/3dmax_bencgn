@@ -1,0 +1,4 @@
+name "BenCGN Arnold AO Baker"
+version 1.06
+run "install.ms"
+drop "install.ms"

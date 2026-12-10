@@ -1,0 +1,130 @@
+Ban sua 1.0.6 (giu ten goi cu de menu hien tai van mo dung file)
+- Kiem tra PNG day du, dung kich thuoc; anh hong khong bao Done.
+- Overwrite tat: chi bo qua PNG hop le, hien Skipped; anh hong yeu cau bat Overwrite.
+- Progress hien giai doan va so map, khong gia lap phan tram Arnold.
+- Stop trong chuan bi dung truoc render; khi render, dung sau map hien tai.
+- Kiem/tao UV truoc dong bo BTT va xac nhan channel thuc te.
+- Khong cho bake tiep neu material chua restore thanh cong.
+- Live sync hien gia tri chung hoac Mixed; chi gia tri sua chu dong moi ghi de map.
+
+BenCGN Arnold AO Baker 1.0.6 - 3ds Max
+===================================
+
+CAI DAT
+1. Keo tha file BenCGN_Arnold_AO_Max_v1.0.5.mzp vao viewport 3ds Max.
+   Hoac Scripting > Run Script > chon file MZP.
+2. Cua so tool tu mo. De mo lai: Customize User Interface > category BenCGN
+   > Arnold AO. Keo nut nay len toolbar hoac gan hotkey.
+3. Neu can cai bang tay: giai nen MZP nhu ZIP, Run Script > install.ms.
+4. Ban 1.0.1 sua loi keo-tha khong chay do thieu lenh drop trong mzp.run.
+   Neu loi khoi dong, tool hien thong bao va ghi BenCGN_AO_Startup_Error.log
+   vao thu muc Temp. Co the cai de ban 1.0.0, khong can go truoc.
+5. Ban 1.0.2 thu gon giao dien; ban 1.0.3 sua loi bake tren Max 2025:
+   - Object chua co bake map khong con gay Unknown MAXScript exception.
+   - Spread/Max Distance/Falloff duoc truyen dung kieu Float cho Arnold.
+   - Bake duoc object trong list dang an/nam trong layer an; tu tra trang thai.
+     Geometry an khac van bi loai, khong tu tham gia AO. Object tat Renderable
+     se co thong bao ro truoc bake.
+   - Neu map that bai, log ghi Failed va ten PNG, khong bao Finished.
+   UI mac dinh 540 x 560. Bake settings va Log mo/thu bang mui ten.
+   Config: Save/Load JSON. Bake to Texture: Open/Send/Import.
+   More: Bind Selected Object, Show PNG filenames (de sua ten PNG).
+   Apply: ap size/UV/tham so cho ca list. Stop: dung sau map hien tai.
+
+BAKE NHANH
+Ban 1.0.5: sua bake den do UV1 NaN/Infinity tren object xung quanh.
+- Kiem tra material trang da gan dung tren toan bo geometry truoc render.
+- Kiem tra UV1 cua geometry tham gia render. Chi khi UV1 hong, them UVW Map
+  tam cho channel 1; giu nguyen UV2 va hinh hoc de van co AO tiep xuc.
+- Go modifier tam va tra material goc khi xong, huy hoac gap loi.
+- UV channel dich hong thi dung va bao ten object; khong tu ghi de UV bake.
+- Doc loi Arnold, khong bao Done neu BTT tra success nhung renderer bi loi.
+  Log chi tiet nam trong Output/_BenCGN_Render_Logs/.
+
+Ban 1.0.4: bo tien to SM_ khi tao ten texture, vi du SM_House -> T_House_ORM.png.
+Ten tu dong cu trong list/config cung duoc cap nhat; ten PNG tu dat van giu.
+Background (Bg) cua bake map la den RGB 0,0,0. Material bake van mau trang.
+
+1. Chon thu muc Output folder.
+2. Chon object trong scene > Add Selected.
+3. Kiem tra UV channel 2 (khong chong len nhau, nam trong o UV 0–1).
+4. Bam BAKE AO. Xem tien trinh va huy ngay trong Baking Progress cua Max.
+   Nut Stop dung sau map hien tai.
+
+Tool chuyen production renderer sang Arnold khi dong bo danh sach.
+Tool tao map Arnold Ambient Occlusion trong Bake to Texture, uu tien map
+Arnold native khi co san; fallback sang OcclusionMap tuong thich Arnold.
+Projected From = Self. Self Only cua AO duoc tat neu element co tham so nay.
+Object nen va object ben canh van tao AO du khong co trong danh sach bake.
+Chung phai renderable/visible voi Arnold va nam trong pham vi tia AO.
+Muon co bong AO NAM TREN BASE thi cung phai bake BASE; bake nha chi tao
+texture cho be mat nha. Khong the ve bong len texture base chua bake.
+
+Output: PNG RGB 24-bit khong alpha, AO den trang, ten T_<Object>_ORM.png.
+_ORM chi la quy uoc ten; file nay KHONG pack Roughness/Metallic vao G/B.
+Size co 1024, 2046 (dung yeu cau), 2048, 4096; co the nhap size rieng.
+
+MATERIAL TRANG VA KHOI PHUC
+Truoc bake, tool luu material goc cua toan bo geometry, ke ca Multi/Sub,
+material dung chung va object khong co material. Sau do gan Physical
+Material mau trang cho scene; chi nhung map AO duoc tick moi duoc bake.
+Output To duoc dat tam thanh Files Only de khong ghi vao material goc.
+Sau khi bake thanh cong, huy hoac gap exception, tool khoi phuc material.
+Neu Max crash/dong dot ngot, Python khong the chay buoc khoi phuc: mo lai
+scene, bam Restore Materials va chon restore_materials.json cua ban backup.
+Backup nam tai Output/_BenCGN_Material_Backups/<thoi gian>/, gom JSON va MAT.
+Giu hai file nay cung nhau. Texture ngoai cua material van can giu duong dan.
+Tool khong luu de file .max cua ban.
+
+DONG BO BAKE TO TEXTURE
+- Add Selected / sua size, UV, ten PNG, checkbox: cap nhat native BTT.
+- Send / Sync to BTT: gui lai cau hinh danh sach vao native BTT.
+- Live sync from BTT: doc thay doi tren cac map da co trong tool.
+- Import AO from BTT: nhap them map AO duoc tao truc tiep trong BTT.
+- Remove: xoa cac map AO tuong ung trong BTT.
+- Map khac loai (albedo, normal...) duoc giu, chi tam tat khi tool bake.
+- Tool dinh huong PNG vuong, UV 0–1, projection Self. Sync se ap cac quy uoc
+  nay cho cac map AO trong tool, khong dung cho high-poly projection/UDIM.
+- Size va UV o tren la gia tri mac dinh cho object moi; Apply
+  ap size/UV va tham so AO cho toan bo list.
+- AO Samples/Spread/Max Distance/Falloff chi bat khi native element expose
+  tham so tuong ung. Neu o bi mo, chinh Map Options trong BTT. Tool khong
+  gia lap tham so ma phien ban MAXtoA khong ho tro.
+- Arnold AA duoc ap tam khi bake, sau do tra lai gia tri cu. Neu bi mo,
+  chinh Camera AA trong Render Setup.
+- Max Distance theo system units cua scene. Spread la goc tia, khong phai
+  khoang cach. Tang samples giam noise; size UV/AA anh huong rang cua.
+
+CONFIG / BAKE TIEP SAU MERGE
+1. Bam Save Config JSON truoc khi merge/chuyen scene.
+2. Merge object vao scene moi. Mo tool > Load Config JSON.
+3. Tool tim object theo UUID duoc luu tren object; neu khong co thi tim theo
+   ten trung khop duy nhat. Object bi doi ten sau Merge van tim duoc qua UUID.
+4. Neu Missing/Ambiguous: chon mot dong, chon dung object trong scene,
+   bam Bind Selected Object. Tool khong tu chon dai khi trung ten/UUID.
+5. Trong Bake settings, tat Overwrite PNG de bo qua anh da co, sau do BAKE AO.
+   Neu doi mesh/UV/tham so, bat Overwrite de tao lai anh.
+Config tu luu trong scene va Output/BenCGN_AO_Last_Config.json sau bake.
+Can Save file .max de giu config trong scene. External JSON khong chua mesh
+hay material; backup MAT/JSON la bo rieng. Khi doi may, chon lai Output folder.
+
+UV
+Create missing UV2 mac dinh tat. Neu bat, tool them Unwrap UVW modifier va
+Flatten chi cho channel bi thieu; khong collapse mesh. Khong tu repack UV da co.
+Tool kiem tra UV channel va bien 0–1; khong kiem tra duoc moi truong hop
+overlap. Can dam bao UV khong overlap de tranh den/soc/ghi de AO.
+UV export channel 1 hong duoc sua TAM trong luc bake; du lieu goc van giu.
+Lan bake tiep theo tool kiem tra va xu ly lai, khong can sua tay.
+
+PHAM VI VA KIEM TRA
+Viet cho 3ds Max 2022+ voi MAXtoA va Bake to Texture; Qt PySide2/PySide6.
+Da bake that qua bridge trong 3ds Max 2025.2 / Arnold 7.3.3.0:
+2 object trong mot batch, PNG UV2, AO tiep xuc tu object khac.
+Da xac nhan khoi phuc dung material goc, hang doi BTT va Camera AA.
+Kiem tra bo sung: JSON, dong bo, loi/huy va UI PySide6.
+Chua kiem tra truc tiep tren cac phien ban Max khac.
+Neu loi, gui noi dung thong bao va Output/BenCGN_AO_Last_Bake.log.
+
+Tai lieu API doi chieu:
+https://help.autodesk.com/cloudhelp/2025/ENU/MAXScript-Help/files/3ds-Max-Objects-and-Interfaces/UtilityPlugin-Classes/GUID-BC5AE8EA-A88C-4CF3-AF63-4C45FB48EEB5.html
+https://help.autodesk.com/cloudhelp/2025/ENU/3DSMax-Rendering/files/GUID-B67A2495-89E4-464A-8913-35C957E950EB.htm
