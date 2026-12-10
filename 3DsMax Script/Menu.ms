@@ -98,6 +98,17 @@ tooltip:"Run RenamePro.ms"
     )
 )
 
+macroScript Run_TreeLayoutTool
+category:"BENCGNDEMO"
+buttonText:"TreeLayoutTool"
+tooltip:"Run TreeLayoutTool.py"
+(
+    on execute do
+    (
+        try( python.ExecuteFile @"D:\3dmax_bencgn\3dmax_bencgn\TreeLayoutTool.py" ) catch( messageBox (getCurrentException()) title:"TreeLayoutTool" )
+    )
+)
+
 -- Execute in a block to avoid top-level local declaration errors
 (
     -- Check 3ds Max version to use the correct Menu API
@@ -152,6 +163,9 @@ def inject_cui_menu():
         act9 = bencgn_menu.addAction('RenamePro')
         act9.triggered.connect(lambda: pymxs.runtime.macros.run('BENCGNDEMO', 'Run_RenamePro'))
 
+        act10 = bencgn_menu.addAction('TreeLayoutTool')
+        act10.triggered.connect(lambda: pymxs.runtime.macros.run('BENCGNDEMO', 'Run_TreeLayoutTool'))
+
         menu_bar.addMenu(bencgn_menu)
         print('Menu BENCGNDEMO mapped via PySide6 to Max 2025 QMenuBar.')
     except Exception as e:
@@ -193,6 +207,7 @@ QtCore.QTimer.singleShot(2500, inject_cui_menu)
             local item7 = menuMan.createActionItem "Run_StraightenTool" "BENCGNDEMO"
             local item8 = menuMan.createActionItem "Run_BenCGN_Codex_Bridge" "BENCGNDEMO"
             local item9 = menuMan.createActionItem "Run_RenamePro" "BENCGNDEMO"
+            local item10 = menuMan.createActionItem "Run_TreeLayoutTool" "BENCGNDEMO"
             
             newMenu.addItem item1 -1
             newMenu.addItem item2 -1
@@ -204,6 +219,7 @@ QtCore.QTimer.singleShot(2500, inject_cui_menu)
             newMenu.addItem item7 -1
             newMenu.addItem item8 -1
             newMenu.addItem item9 -1
+            newMenu.addItem item10 -1
 
             local subMenuItem = menuMan.createSubMenuItem menuName newMenu
             mainMenu.addItem subMenuItem -1
