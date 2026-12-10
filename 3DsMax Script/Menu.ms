@@ -65,6 +65,39 @@ tooltip:"Run linkback.py"
     )
 )
 
+macroScript Run_StraightenTool
+category:"BENCGNDEMO"
+buttonText:"StraightenTool"
+tooltip:"Run StraightenTool.ms"
+(
+    on execute do
+    (
+        try( fileIn @"D:\3dmax_bencgn\3dmax_bencgn\StraightenTool.ms" ) catch( messageBox (getCurrentException()) title:"StraightenTool" )
+    )
+)
+
+macroScript Run_BenCGN_Codex_Bridge
+category:"BENCGNDEMO"
+buttonText:"BenCGN_Codex_Bridge"
+tooltip:"Run BenCGN_Codex_Bridge.ms"
+(
+    on execute do
+    (
+        try( fileIn @"D:\3dmax_bencgn\3dmax_bencgn\forBrige3DsMax\BenCGN_Codex_Bridge.ms" ) catch( messageBox (getCurrentException()) title:"BenCGN_Codex_Bridge" )
+    )
+)
+
+macroScript Run_RenamePro
+category:"BENCGNDEMO"
+buttonText:"RenamePro"
+tooltip:"Run RenamePro.ms"
+(
+    on execute do
+    (
+        try( fileIn @"D:\3dmax_bencgn\3dmax_bencgn\3dsmaxRenamepro\RenamePro.ms" ) catch( messageBox (getCurrentException()) title:"RenamePro" )
+    )
+)
+
 -- Execute in a block to avoid top-level local declaration errors
 (
     -- Check 3ds Max version to use the correct Menu API
@@ -110,6 +143,15 @@ def inject_cui_menu():
         act6 = bencgn_menu.addAction('LinkBack')
         act6.triggered.connect(lambda: pymxs.runtime.macros.run('BENCGNDEMO', 'Run_LinkBack'))
         
+        act7 = bencgn_menu.addAction('StraightenTool')
+        act7.triggered.connect(lambda: pymxs.runtime.macros.run('BENCGNDEMO', 'Run_StraightenTool'))
+
+        act8 = bencgn_menu.addAction('BenCGN_Codex_Bridge')
+        act8.triggered.connect(lambda: pymxs.runtime.macros.run('BENCGNDEMO', 'Run_BenCGN_Codex_Bridge'))
+
+        act9 = bencgn_menu.addAction('RenamePro')
+        act9.triggered.connect(lambda: pymxs.runtime.macros.run('BENCGNDEMO', 'Run_RenamePro'))
+
         menu_bar.addMenu(bencgn_menu)
         print('Menu BENCGNDEMO mapped via PySide6 to Max 2025 QMenuBar.')
     except Exception as e:
@@ -148,6 +190,9 @@ QtCore.QTimer.singleShot(2500, inject_cui_menu)
             local item4 = menuMan.createActionItem "Run_CheckMaterial" "BENCGNDEMO"
             local item5 = menuMan.createActionItem "Run_InstanceReplace" "BENCGNDEMO"
             local item6 = menuMan.createActionItem "Run_LinkBack" "BENCGNDEMO"
+            local item7 = menuMan.createActionItem "Run_StraightenTool" "BENCGNDEMO"
+            local item8 = menuMan.createActionItem "Run_BenCGN_Codex_Bridge" "BENCGNDEMO"
+            local item9 = menuMan.createActionItem "Run_RenamePro" "BENCGNDEMO"
             
             newMenu.addItem item1 -1
             newMenu.addItem item2 -1
@@ -156,6 +201,9 @@ QtCore.QTimer.singleShot(2500, inject_cui_menu)
             newMenu.addItem item4 -1
             newMenu.addItem item5 -1
             newMenu.addItem item6 -1
+            newMenu.addItem item7 -1
+            newMenu.addItem item8 -1
+            newMenu.addItem item9 -1
 
             local subMenuItem = menuMan.createSubMenuItem menuName newMenu
             mainMenu.addItem subMenuItem -1

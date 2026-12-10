@@ -1,7 +1,10 @@
 import os
 import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
-import fitz  # PyMuPDF
+try:
+    import pymupdf as fitz  # PyMuPDF (tên mới)
+except ImportError:
+    import fitz  # PyMuPDF (bản cũ)
 
 class PDFToPNGConverter(tk.Tk):
     def __init__(self):
