@@ -1,4 +1,4 @@
--- =====================================================================
+﻿-- =====================================================================
 --   STRAIGHTEN TOOL - Align Object and Keep Rotation
 -- =====================================================================
 --   Dùng cho object đã Reset Xform (Rotation node = 0,0,0) nhưng
@@ -21,75 +21,49 @@
 
 try(destroyDialog StraightenRollout) catch()
 
-rollout StraightenRollout "Straighten Tool" width:380 height:584
+rollout StraightenRollout "Straighten Tool" width:380 height:552
 (
-    -- Use one host so WinForms owns control state, tab order and radio grouping.
-    dotNetControl ui "System.Windows.Forms.UserControl" pos:[0,0] width:380 height:584
-    local lblTitle, lblSubtitle, lblHint, lblObject, btnGet
-    local lblAngleTitle, lblTargetTitle, lblAngle, lblTarget
-    local lblDeltaTitle, lblDelta, btnCopyDelta, divider, lblPivot
-    local rdoObject, rdoVertex, rdoBounds, btnApply
-    local lblSaved, btnRefreshSaved, lblStatus
+    -- Native rollout controls avoid WinForms RegisterClass/CreateHandle failures
+    -- in existing Max sessions and follow Max's theme and DPI scaling.
+    label lblTitle "STRAIGHTEN" pos:[20,14] width:340 height:22
+    label lblSubtitle "Căn thẳng cạnh trên mặt phẳng XY" pos:[20,40] width:340 height:20
+
+    groupBox grpEdge "1. Chọn cạnh" pos:[12,72] width:356 height:114
+    label lblHint "Editable Poly  >  Vertex  >  Chọn 2 đỉnh" pos:[24,94] width:332 height:20
+    label lblObject "Chưa có cạnh được chọn" pos:[24,118] width:332 height:20
+    button btnGet "Lấy 2 vertex đang chọn" pos:[24,144] width:332 height:30
+
+    groupBox grpAngle "Góc xoay (World XY)" pos:[12,198] width:356 height:124
+    label lblAngleTitle "Góc hiện tại" pos:[24,220] width:160 height:20
+    label lblTargetTitle "Góc mục tiêu" pos:[200,220] width:156 height:20
+    label lblAngle "--" pos:[24,244] width:160 height:20
+    label lblTarget "--" pos:[200,244] width:156 height:20
+    label lblDeltaTitle "Cần xoay:" pos:[24,286] width:68 height:20
+    label lblDelta "--" pos:[96,286] width:160 height:20
+    button btnCopyDelta "Copy" pos:[268,278] width:88 height:30 enabled:false tooltip:"Sao chép số góc, giữ dấu âm và bỏ ký hiệu độ."
+
+    groupBox grpPivot "Tâm xoay" pos:[12,334] width:356 height:98
+    radioButtons rdoPivot labels:#("Tâm đối tượng (Pivot)", "Vertex đầu tiên đã chọn", "Tâm Bounding Box") columns:1 default:1 pos:[24,356] width:332 height:66
+
+    button btnApply "2. Xoay thẳng" pos:[20,444] width:340 height:34 enabled:false tooltip:"Xoay cả đối tượng và giữ góc trong Rotation, không Reset XForm."
+    label lblSaved "Tổng đã xoay: --" pos:[20,490] width:236 height:20
+    button btnRefreshSaved "Làm mới" pos:[268,484] width:92 height:26
+    label lblStatus "Chọn một cạnh để bắt đầu." pos:[20,520] width:340 height:28
 
     local vertSelArr = #()
     local p1world, p2world
     local deltaAngle = 0.0
     local obj
-    local tips
-    local uiBackground = (dotNetClass "System.Drawing.Color").FromArgb 27 30 35
-    local uiSurface = (dotNetClass "System.Drawing.Color").FromArgb 43 48 56
-    local uiText = (dotNetClass "System.Drawing.Color").FromArgb 236 240 245
-    local uiMuted = (dotNetClass "System.Drawing.Color").FromArgb 161 172 186
-    local uiAccent = (dotNetClass "System.Drawing.Color").FromArgb 92 222 195
-    local uiWarning = (dotNetClass "System.Drawing.Color").FromArgb 255 191 120
-
-    fn makeControl kind x y w h =
-    (
-        local control = dotNetObject ("System.Windows.Forms." + kind)
-        control.SetBounds x y w h
-        ui.Controls.Add control
-        control
-    )
-
-    fn styleLabel control caption fontSize ink bold:false =
-    (
-        control.Text = caption
-        control.BackColor = uiBackground
-        control.ForeColor = ink
-        local fontStyle = if bold then (dotNetClass "System.Drawing.FontStyle").Bold else (dotNetClass "System.Drawing.FontStyle").Regular
-        control.Font = dotNetObject "System.Drawing.Font" "Segoe UI" fontSize fontStyle
-        control.AutoEllipsis = true
-        control.UseMnemonic = false
-    )
-
-    fn styleButton control caption tabOrder =
-    (
-        control.Text = caption
-        control.Font = dotNetObject "System.Drawing.Font" "Segoe UI" 10.0
-        control.FlatStyle = (dotNetClass "System.Windows.Forms.FlatStyle").Flat
-        control.FlatAppearance.BorderSize = 0
-        control.FlatAppearance.MouseOverBackColor = (dotNetClass "System.Drawing.Color").FromArgb 59 70 78
-        control.FlatAppearance.MouseDownBackColor = (dotNetClass "System.Drawing.Color").FromArgb 67 83 90
-        control.BackColor = uiSurface
-        control.ForeColor = uiText
-        control.UseVisualStyleBackColor = false
-        control.Cursor = (dotNetClass "System.Windows.Forms.Cursors").Hand
-        control.TabIndex = tabOrder
-    )
 
     fn setStatus caption warning:false =
     (
         lblStatus.Text = caption
-        lblStatus.ForeColor = if warning then uiWarning else uiMuted
-        tips.SetToolTip lblStatus caption
     )
 
     fn setReady ready =
     (
         btnCopyDelta.enabled = ready
         btnApply.enabled = ready
-        btnApply.BackColor = if ready then uiAccent else uiSurface
-        btnApply.ForeColor = if ready then uiBackground else uiMuted
     )
 
     -- Đọc góc đã lưu từ trước trên Object (nếu có), lưu trong User-Defined Properties
@@ -112,12 +86,10 @@ rollout StraightenRollout "Straighten Tool" width:380 height:584
         (
             local total = getSavedAngle savedObj
             lblSaved.Text = "Tổng đã xoay: " + (total as string) + "°"
-            tips.SetToolTip lblSaved ("Đối tượng: " + savedObj.name + "\nGóc được lưu cùng đối tượng trong file Max.")
         )
         else
         (
             lblSaved.Text = "Tổng đã xoay: --"
-            tips.SetToolTip lblSaved "Chọn một đối tượng để xem góc đã lưu."
         )
     )
 
@@ -203,7 +175,6 @@ rollout StraightenRollout "Straighten Tool" width:380 height:584
         lblTarget.Text = (nearest90 as string) + "°"
         lblDelta.Text = (deltaAngle as string) + "°"
         lblObject.Text = obj.name + "  /  2 vertex"
-        tips.SetToolTip lblObject obj.name
 
         refreshSavedLabel()
 
@@ -220,7 +191,7 @@ rollout StraightenRollout "Straighten Tool" width:380 height:584
             return()
         )
 
-        local pivotMode = if rdoVertex.Checked then 2 else if rdoBounds.Checked then 3 else 1
+        local pivotMode = rdoPivot.state
         local pivotWorld = getWorldPivot pivotMode
         local rotMat = (transMatrix (-pivotWorld)) * (rotateZMatrix deltaAngle) * (transMatrix pivotWorld)
         local newTotal = (getSavedAngle obj) + deltaAngle
@@ -242,89 +213,18 @@ rollout StraightenRollout "Straighten Tool" width:380 height:584
         setReady false
         btnCopyDelta.enabled = true
         setStatus ("Đã xoay " + (deltaAngle as string) + "°. Góc được giữ trong Rotation.")
-        lblStatus.ForeColor = uiAccent
     )
+
+    on btnGet pressed do onGet undefined undefined
+    on btnCopyDelta pressed do onCopyDelta undefined undefined
+    on btnApply pressed do onApply undefined undefined
+    on btnRefreshSaved pressed do onRefreshSaved undefined undefined
 
     on StraightenRollout open do
     (
-        ui.SuspendLayout()
-        ui.BackColor = uiBackground
-        ui.AutoScaleMode = (dotNetClass "System.Windows.Forms.AutoScaleMode").Dpi
-        lblTitle = makeControl "Label" 20 16 340 32
-        lblSubtitle = makeControl "Label" 20 50 340 22
-        lblHint = makeControl "Label" 20 84 340 20
-        lblObject = makeControl "Label" 20 104 340 20
-        btnGet = makeControl "Button" 20 136 340 38
-        lblAngleTitle = makeControl "Label" 20 194 160 20
-        lblTargetTitle = makeControl "Label" 200 194 160 20
-        lblAngle = makeControl "Label" 20 216 160 28
-        lblTarget = makeControl "Label" 200 216 160 28
-        lblDeltaTitle = makeControl "Label" 20 258 220 20
-        lblDelta = makeControl "Label" 16 280 244 48
-        btnCopyDelta = makeControl "Button" 268 286 92 34
-        divider = makeControl "Label" 20 342 340 1
-        lblPivot = makeControl "Label" 20 356 340 20
-        rdoObject = makeControl "RadioButton" 20 380 340 24
-        rdoVertex = makeControl "RadioButton" 20 404 340 24
-        rdoBounds = makeControl "RadioButton" 20 428 340 24
-        btnApply = makeControl "Button" 20 468 340 42
-        lblSaved = makeControl "Label" 20 526 236 24
-        btnRefreshSaved = makeControl "Button" 268 522 92 30
-        lblStatus = makeControl "Label" 20 558 340 20
-        tips = dotNetObject "System.Windows.Forms.ToolTip"
-        tips.AutoPopDelay = 8000
-        styleLabel lblTitle "Straighten" 20.0 uiText bold:true
-        styleLabel lblSubtitle "Căn thẳng cạnh trên mặt phẳng XY" 10.0 uiMuted
-        styleLabel lblHint "Editable Poly  >  Vertex  >  Chọn 2 đỉnh" 9.0 uiText
-        styleLabel lblObject "Chưa có cạnh được chọn" 9.0 uiMuted
-        styleLabel lblAngleTitle "GÓC HIỆN TẠI" 8.0 uiMuted bold:true
-        styleLabel lblTargetTitle "GÓC MỤC TIÊU" 8.0 uiMuted bold:true
-        styleLabel lblAngle "--" 14.0 uiText
-        styleLabel lblTarget "--" 14.0 uiText
-        styleLabel lblDeltaTitle "CẦN XOAY" 8.0 uiAccent bold:true
-        styleLabel lblDelta "--" 27.0 uiAccent bold:true
-        divider.BackColor = uiSurface
-        styleLabel lblPivot "TÂM XOAY" 8.0 uiMuted bold:true
-        styleLabel lblSaved "Tổng đã xoay: --" 9.0 uiText
-        styleLabel lblStatus "Chọn một cạnh để bắt đầu." 8.0 uiMuted
-
-        styleButton btnGet "1.  Lấy 2 vertex đang chọn" 0
-        styleButton btnCopyDelta "Copy" 1
-        styleButton btnApply "2.  Xoay thẳng" 5
-        styleButton btnRefreshSaved "Làm mới" 6
-        btnApply.FlatAppearance.MouseOverBackColor = (dotNetClass "System.Drawing.Color").FromArgb 126 234 211
-        btnApply.FlatAppearance.MouseDownBackColor = (dotNetClass "System.Drawing.Color").FromArgb 66 194 169
-
-        local pivotControls = #(rdoObject, rdoVertex, rdoBounds)
-        local pivotCaptions = #("Tâm đối tượng (Pivot)", "Vertex đầu tiên đã chọn", "Tâm Bounding Box")
-        for i = 1 to pivotControls.count do
-        (
-            local control = pivotControls[i]
-            control.Text = pivotCaptions[i]
-            control.Font = dotNetObject "System.Drawing.Font" "Segoe UI" 10.0
-            control.BackColor = uiBackground
-            control.ForeColor = uiText
-            control.UseVisualStyleBackColor = false
-            control.TabIndex = i + 1
-        )
-        rdoObject.Checked = true
-        tips.SetToolTip rdoObject "Giữ nguyên vị trí pivot của đối tượng."
-        tips.SetToolTip rdoBounds "Xoay đối tượng quanh tâm hộp bao trong hệ tọa độ World."
-        tips.SetToolTip btnCopyDelta "Sao chép riêng số góc, giữ dấu âm và bỏ ký hiệu độ."
-        tips.SetToolTip btnApply "Xoay cả đối tượng để căn thẳng cạnh. Giữ góc trong Rotation, không Reset XForm."
-        dotNet.addEventHandler btnGet "Click" onGet
-        dotNet.addEventHandler btnCopyDelta "Click" onCopyDelta
-        dotNet.addEventHandler btnApply "Click" onApply
-        dotNet.addEventHandler btnRefreshSaved "Click" onRefreshSaved
         setReady false
         refreshSavedLabel()
-        ui.ResumeLayout false
-    )
-
-    on StraightenRollout close do
-    (
-        if tips != undefined do tips.Dispose()
     )
 )
 
-createDialog StraightenRollout bgcolor:(color 27 30 35) fgcolor:(color 236 240 245)
+createDialog StraightenRollout

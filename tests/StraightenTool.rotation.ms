@@ -37,14 +37,12 @@ global StraightenRollout
         local beforeTM = copy o.transform
         max modify mode
         subObjectLevel = 1
-        StraightenRollout.rdoObject.Checked = (mode == 1)
-        StraightenRollout.rdoVertex.Checked = (mode == 2)
-        StraightenRollout.rdoBounds.Checked = (mode == 3)
+        StraightenRollout.rdoPivot.state = mode
         local pivotBefore = case mode of (1: o.pos; 2: (worldVert o 1); 3: o.center)
-        in coordsys local StraightenRollout.btnGet.PerformClick()
+        in coordsys local StraightenRollout.btnGet.pressed()
         check StraightenRollout.btnApply.Enabled "Apply unavailable"
         local delta = StraightenRollout.deltaAngle
-        in coordsys local StraightenRollout.btnApply.PerformClick()
+        in coordsys local StraightenRollout.btnApply.pressed()
         local afterTM = copy o.transform
         check (subObjectLevel == 0) "Tool did not return to object mode"
         local e = (worldVert o 2) - (worldVert o 1)
@@ -56,7 +54,7 @@ global StraightenRollout
         check (abs (((getUserProp o "StraightenAngle") as float) - (12.0 + delta)) < 0.001) "Saved angle mismatch"
         check (not StraightenRollout.btnApply.Enabled) "Apply should disable after use"
         check StraightenRollout.btnCopyDelta.Enabled "Copy unavailable after rotation"
-        StraightenRollout.btnGet.PerformClick()
+        StraightenRollout.btnGet.pressed()
         check (abs StraightenRollout.deltaAngle < 0.001) "Remeasuring repeats the rotation"
         max undo
         check (closeTM o.transform beforeTM) "Undo did not restore transform"
