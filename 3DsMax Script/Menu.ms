@@ -116,7 +116,7 @@ tooltip:"Run TreeLayoutTool.py"
 (
     on execute do
     (
-        try( python.ExecuteFile @"D:\3dmax_bencgn\3dmax_bencgn\TreeLayoutTool.py" ) catch( messageBox (getCurrentException()) title:"TreeLayoutTool" )
+        try( python.ExecuteFile @"D:\3dmax_bencgn\3dmax_bencgn\bencgn\3DsMax\TreeLayoutTool.py" ) catch( messageBox (getCurrentException()) title:"TreeLayoutTool" )
     )
 )
 
