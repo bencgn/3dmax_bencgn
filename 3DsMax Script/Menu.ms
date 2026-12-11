@@ -142,6 +142,17 @@ tooltip:"Run BenCGN_Map_Baker_v1.0.1.mzp"
     )
 )
 
+macroScript Run_ZSnap
+category:"BENCGNDEMO"
+buttonText:"ZSnap"
+tooltip:"Run ZSnap.ms"
+(
+    on execute do
+    (
+        try( fileIn @"D:\3dmax_bencgn\3dmax_bencgn\bencgn\3DsMax\ZSnap.ms" ) catch( messageBox (getCurrentException()) title:"ZSnap" )
+    )
+)
+
 -- Execute in a block to avoid top-level local declaration errors
 (
     -- Check 3ds Max version to use the correct Menu API
@@ -207,6 +218,9 @@ def inject_cui_menu():
         act12 = bencgn_menu.addAction('Map Baker')
         act12.triggered.connect(lambda: pymxs.runtime.macros.run('BENCGNDEMO', 'Run_BenCGN_Map_Baker'))
 
+        act13 = bencgn_menu.addAction('ZSnap')
+        act13.triggered.connect(lambda: pymxs.runtime.macros.run('BENCGNDEMO', 'Run_ZSnap'))
+
         menu_bar.addMenu(bencgn_menu)
         print('Menu BENCGNDEMO mapped via PySide6 to Max 2025 QMenuBar.')
     except Exception as e:
@@ -252,6 +266,7 @@ QtCore.QTimer.singleShot(2500, inject_cui_menu)
             local item10 = menuMan.createActionItem "Run_TreeLayoutTool" "BENCGNDEMO"
             local item11 = menuMan.createActionItem "Run_BenCGN_Arnold_AO_Max" "BENCGNDEMO"
             local item12 = menuMan.createActionItem "Run_BenCGN_Map_Baker" "BENCGNDEMO"
+            local item13 = menuMan.createActionItem "Run_ZSnap" "BENCGNDEMO"
             
             newMenu.addItem itemBenHayDung -1
             newMenu.addItem item1 -1
@@ -267,6 +282,7 @@ QtCore.QTimer.singleShot(2500, inject_cui_menu)
             newMenu.addItem item10 -1
             newMenu.addItem item11 -1
             newMenu.addItem item12 -1
+            newMenu.addItem item13 -1
 
             local subMenuItem = menuMan.createSubMenuItem menuName newMenu
             mainMenu.addItem subMenuItem -1
