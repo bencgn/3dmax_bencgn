@@ -18,118 +18,98 @@ class DeleteFaceByNormalUI(QtWidgets.QDialog):
     def __init__(self, parent=None):
         super(DeleteFaceByNormalUI, self).__init__(parent)
         self.setWindowTitle("Delete Face by Normal Direction")
-        self.setMinimumWidth(350)
+        self.setMinimumWidth(300)
         self.setWindowFlags(self.windowFlags() | QtCore.Qt.WindowStaysOnTopHint)
         
         self.init_ui()
         
     def init_ui(self):
-        main_layout = QtWidgets.QVBoxLayout()
-        
-        # Title
-        title_label = QtWidgets.QLabel("Delete Faces by Normal Direction")
-        title_label.setStyleSheet("font-size: 14px; font-weight: bold; padding: 5px;")
-        title_label.setAlignment(QtCore.Qt.AlignCenter)
-        main_layout.addWidget(title_label)
-        
-        # Description
-        desc_label = QtWidgets.QLabel("Select axes to delete faces aligned with those directions:")
-        desc_label.setWordWrap(True)
-        desc_label.setStyleSheet("padding: 5px; color: #666;")
-        main_layout.addWidget(desc_label)
-        
-        # Separator
-        line1 = QtWidgets.QFrame()
-        line1.setFrameShape(QtWidgets.QFrame.HLine)
-        line1.setFrameShadow(QtWidgets.QFrame.Sunken)
-        main_layout.addWidget(line1)
-        
-        # Axis Selection Group
-        axis_group = QtWidgets.QGroupBox("Axis Direction")
-        axis_layout = QtWidgets.QVBoxLayout()
-        
-        # Checkboxes for each axis
-        self.check_x = QtWidgets.QCheckBox("Delete faces with normal aligned to X axis")
-        self.check_y = QtWidgets.QCheckBox("Delete faces with normal aligned to Y axis")
-        self.check_z = QtWidgets.QCheckBox("Delete faces with normal aligned to Z axis")
-        
-        self.check_x.setChecked(False)
-        self.check_y.setChecked(True)  # Y is default
-        self.check_z.setChecked(False)
-        
-        axis_layout.addWidget(self.check_x)
-        axis_layout.addWidget(self.check_y)
-        axis_layout.addWidget(self.check_z)
-        
-        axis_group.setLayout(axis_layout)
-        main_layout.addWidget(axis_group)
-        
-        # Tolerance Settings
-        tolerance_group = QtWidgets.QGroupBox("Tolerance Settings")
-        tolerance_layout = QtWidgets.QFormLayout()
-        
+        self.setStyleSheet("""
+            QDialog { background-color: #3c3c3c; }
+            QLabel, QCheckBox, QRadioButton { color: #dddddd; font-size: 12px; }
+            QCheckBox, QRadioButton { spacing: 4px; }
+            QPushButton {
+                background-color: #545454; color: white;
+                border: 1px solid #6a6a6a; border-radius: 3px;
+                padding: 3px 6px; min-height: 18px;
+            }
+            QPushButton:hover { background-color: #656565; }
+            QDoubleSpinBox {
+                background-color: #2b2b2b; color: white;
+                border: 1px solid #666; border-radius: 3px;
+                padding: 2px 4px; min-height: 18px;
+            }
+        """)
+        main_layout = QtWidgets.QVBoxLayout(self)
+        main_layout.setContentsMargins(8, 8, 8, 8)
+        main_layout.setSpacing(6)
+
+        axis_layout = QtWidgets.QHBoxLayout()
+        axis_layout.setSpacing(12)
+        axis_layout.addWidget(QtWidgets.QLabel("Axis"))
+        self.check_x = QtWidgets.QCheckBox("X")
+        self.check_y = QtWidgets.QCheckBox("Y")
+        self.check_z = QtWidgets.QCheckBox("Z")
+        self.check_y.setChecked(True)
+        for axis, checkbox in (("X", self.check_x), ("Y", self.check_y), ("Z", self.check_z)):
+            checkbox.setToolTip("Match face normals aligned with the %s axis." % axis)
+            axis_layout.addWidget(checkbox)
+        axis_layout.addStretch()
+        main_layout.addLayout(axis_layout)
+
+        tolerance_layout = QtWidgets.QHBoxLayout()
+        tolerance_layout.addWidget(QtWidgets.QLabel("Tolerance"))
         self.tolerance_spinbox = QtWidgets.QDoubleSpinBox()
         self.tolerance_spinbox.setRange(0.0, 90.0)
         self.tolerance_spinbox.setValue(10.0)
-        self.tolerance_spinbox.setSuffix(" degrees")
-        self.tolerance_spinbox.setToolTip("Angle tolerance for face normal alignment (0-90 degrees)")
-        
-        tolerance_layout.addRow("Angle Tolerance:", self.tolerance_spinbox)
-        tolerance_group.setLayout(tolerance_layout)
-        main_layout.addWidget(tolerance_group)
-        
-        # Direction Options
-        direction_group = QtWidgets.QGroupBox("Direction Options")
-        direction_layout = QtWidgets.QVBoxLayout()
-        
-        self.radio_positive = QtWidgets.QRadioButton("Positive direction (+X, +Y, +Z)")
-        self.radio_negative = QtWidgets.QRadioButton("Negative direction (-X, -Y, -Z)")
-        self.radio_both = QtWidgets.QRadioButton("Both directions")
-        
+        self.tolerance_spinbox.setSuffix("°")
+        self.tolerance_spinbox.setToolTip("Angle tolerance for face normal alignment (0–90 degrees).")
+        tolerance_layout.addWidget(self.tolerance_spinbox, 1)
+        main_layout.addLayout(tolerance_layout)
+
+        direction_layout = QtWidgets.QHBoxLayout()
+        direction_layout.setSpacing(10)
+        direction_layout.addWidget(QtWidgets.QLabel("Direction"))
+        self.radio_positive = QtWidgets.QRadioButton("+")
+        self.radio_negative = QtWidgets.QRadioButton("−")
+        self.radio_both = QtWidgets.QRadioButton("Both")
+        self.direction_buttons = QtWidgets.QButtonGroup(self)
+        for button, hint in (
+            (self.radio_positive, "Positive direction (+X, +Y, +Z)."),
+            (self.radio_negative, "Negative direction (−X, −Y, −Z)."),
+            (self.radio_both, "Match both positive and negative directions."),
+        ):
+            button.setToolTip(hint)
+            self.direction_buttons.addButton(button)
+            direction_layout.addWidget(button)
         self.radio_both.setChecked(True)
-        
-        direction_layout.addWidget(self.radio_positive)
-        direction_layout.addWidget(self.radio_negative)
-        direction_layout.addWidget(self.radio_both)
-        
-        direction_group.setLayout(direction_layout)
-        main_layout.addWidget(direction_group)
-        
-        # Separator
-        line2 = QtWidgets.QFrame()
-        line2.setFrameShape(QtWidgets.QFrame.HLine)
-        line2.setFrameShadow(QtWidgets.QFrame.Sunken)
-        main_layout.addWidget(line2)
-        
-        # Info Label
-        self.info_label = QtWidgets.QLabel("")
-        self.info_label.setStyleSheet("padding: 5px; color: #0066cc;")
-        self.info_label.setWordWrap(True)
-        main_layout.addWidget(self.info_label)
-        
-        # Buttons
+        direction_layout.addStretch()
+        main_layout.addLayout(direction_layout)
+
         button_layout = QtWidgets.QHBoxLayout()
-        
-        self.preview_btn = QtWidgets.QPushButton("Preview Selection")
-        self.preview_btn.setToolTip("Select faces that will be deleted")
+        button_layout.setSpacing(4)
+        self.preview_btn = QtWidgets.QPushButton("Preview")
+        self.preview_btn.setToolTip("Select faces that match the current settings.")
         self.preview_btn.clicked.connect(self.preview_faces)
-        
         self.delete_btn = QtWidgets.QPushButton("Delete Faces")
-        self.delete_btn.setStyleSheet("background-color: #d9534f; color: white; font-weight: bold;")
-        self.delete_btn.setToolTip("Delete selected faces permanently")
+        self.delete_btn.setStyleSheet("background-color: #a83e3a; color: white; font-weight: bold;")
+        self.delete_btn.setToolTip("Delete matching faces after confirmation.")
         self.delete_btn.clicked.connect(self.delete_faces)
-        
         self.close_btn = QtWidgets.QPushButton("Close")
         self.close_btn.clicked.connect(self.close)
-        
-        button_layout.addWidget(self.preview_btn)
-        button_layout.addWidget(self.delete_btn)
-        button_layout.addWidget(self.close_btn)
-        
+        for button in (self.preview_btn, self.delete_btn, self.close_btn):
+            button.setAutoDefault(False)
+            button_layout.addWidget(button)
         main_layout.addLayout(button_layout)
-        
-        self.setLayout(main_layout)
-    
+
+        self.info_label = QtWidgets.QLabel("")
+        self.info_label.setStyleSheet("color: #8fc5ee; font-size: 11px;")
+        self.info_label.setWordWrap(True)
+        self.info_label.setMinimumHeight(28)
+        self.info_label.setSizePolicy(QtWidgets.QSizePolicy.Ignored, QtWidgets.QSizePolicy.Preferred)
+        main_layout.addWidget(self.info_label)
+        self.resize(300, self.sizeHint().height())
+
     def get_selected_axes(self):
         """Return list of selected axes"""
         axes = []
