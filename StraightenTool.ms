@@ -21,34 +21,30 @@
 
 try(destroyDialog StraightenRollout) catch()
 
-rollout StraightenRollout "Straighten Tool" width:380 height:552
+rollout StraightenRollout "Straighten Tool" width:300 height:342
 (
     -- Native rollout controls avoid WinForms RegisterClass/CreateHandle failures
     -- in existing Max sessions and follow Max's theme and DPI scaling.
-    label lblTitle "STRAIGHTEN" pos:[20,14] width:340 height:22
-    label lblSubtitle "Căn thẳng cạnh trên mặt phẳng XY" pos:[20,40] width:340 height:20
+    label lblHint "Editable Poly > Vertex > Chọn 2 đỉnh" pos:[10,10] width:280 height:16
+    label lblObject "Chưa có cạnh được chọn" pos:[10,30] width:280 height:16
+    button btnGet "1. Lấy 2 vertex đang chọn" pos:[10,52] width:280 height:26
 
-    groupBox grpEdge "1. Chọn cạnh" pos:[12,72] width:356 height:114
-    label lblHint "Editable Poly  >  Vertex  >  Chọn 2 đỉnh" pos:[24,94] width:332 height:20
-    label lblObject "Chưa có cạnh được chọn" pos:[24,118] width:332 height:20
-    button btnGet "Lấy 2 vertex đang chọn" pos:[24,144] width:332 height:30
+    groupBox grpAngle "Góc xoay (World XY)" pos:[10,86] width:280 height:88
+    label lblAngleTitle "Góc hiện tại" pos:[20,104] width:125 height:16
+    label lblTargetTitle "Góc mục tiêu" pos:[158,104] width:122 height:16
+    label lblAngle "--" pos:[20,124] width:125 height:16
+    label lblTarget "--" pos:[158,124] width:122 height:16
+    label lblDeltaTitle "Cần xoay:" pos:[20,150] width:62 height:16
+    label lblDelta "--" pos:[84,150] width:132 height:16
+    button btnCopyDelta "Copy" pos:[222,144] width:58 height:24 enabled:false tooltip:"Sao chép số góc, giữ dấu âm và bỏ ký hiệu độ."
 
-    groupBox grpAngle "Góc xoay (World XY)" pos:[12,198] width:356 height:124
-    label lblAngleTitle "Góc hiện tại" pos:[24,220] width:160 height:20
-    label lblTargetTitle "Góc mục tiêu" pos:[200,220] width:156 height:20
-    label lblAngle "--" pos:[24,244] width:160 height:20
-    label lblTarget "--" pos:[200,244] width:156 height:20
-    label lblDeltaTitle "Cần xoay:" pos:[24,286] width:68 height:20
-    label lblDelta "--" pos:[96,286] width:160 height:20
-    button btnCopyDelta "Copy" pos:[268,278] width:88 height:30 enabled:false tooltip:"Sao chép số góc, giữ dấu âm và bỏ ký hiệu độ."
+    groupBox grpPivot "Tâm xoay" pos:[10,182] width:280 height:48
+    radioButtons rdoPivot labels:#("Pivot", "Đỉnh đầu", "Tâm Box") columns:3 default:1 pos:[20,204] width:260 height:18 tooltip:"Pivot đối tượng / Vertex đầu tiên đã chọn / Tâm Bounding Box (World)."
 
-    groupBox grpPivot "Tâm xoay" pos:[12,334] width:356 height:98
-    radioButtons rdoPivot labels:#("Tâm đối tượng (Pivot)", "Vertex đầu tiên đã chọn", "Tâm Bounding Box") columns:1 default:1 pos:[24,356] width:332 height:66
-
-    button btnApply "2. Xoay thẳng" pos:[20,444] width:340 height:34 enabled:false tooltip:"Xoay cả đối tượng và giữ góc trong Rotation, không Reset XForm."
-    label lblSaved "Tổng đã xoay: --" pos:[20,490] width:236 height:20
-    button btnRefreshSaved "Làm mới" pos:[268,484] width:92 height:26
-    label lblStatus "Chọn một cạnh để bắt đầu." pos:[20,520] width:340 height:28
+    button btnApply "2. Xoay thẳng" pos:[10,238] width:280 height:28 enabled:false tooltip:"Xoay cả đối tượng và giữ góc trong Rotation, không Reset XForm."
+    label lblSaved "Tổng đã xoay: --" pos:[10,278] width:202 height:16
+    button btnRefreshSaved "Làm mới" pos:[220,272] width:70 height:24
+    label lblStatus "Chọn một cạnh để bắt đầu." pos:[10,306] width:280 height:32
 
     local vertSelArr = #()
     local p1world, p2world
