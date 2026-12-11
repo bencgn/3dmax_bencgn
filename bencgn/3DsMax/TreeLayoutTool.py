@@ -37,7 +37,6 @@ class TreeLayoutTool(QtWidgets.QDialog):
     def __init__(self, parent=_MAX_PARENT):
         super().__init__(parent)
         self.setWindowTitle("Tree Layout Tool - v1.1")
-        self.setWindowFlags(self.windowFlags() | QtCore.Qt.WindowStaysOnTopHint)
         self.setMinimumWidth(340)
 
         self.tree_handles = []      # anim handle cua cac cay goc
