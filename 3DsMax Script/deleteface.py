@@ -16,6 +16,9 @@ from pymxs import runtime as rt
 
 class DeleteFaceByNormalUI(QtWidgets.QDialog):
     def __init__(self, parent=None):
+        if parent is None:
+            from qtmax import GetQMaxMainWindow
+            parent = GetQMaxMainWindow()
         super(DeleteFaceByNormalUI, self).__init__(parent)
         self.setWindowTitle("Delete Face by Normal Direction")
         self.setMinimumWidth(300)
