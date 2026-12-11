@@ -1,4 +1,15 @@
 -- Define MacroScripts that will be executed when clicking menu items
+macroScript Run_3DMax24_Final_BenHayDung
+category:"BENCGNDEMO"
+buttonText:"3DMax24_Final_BenHayDung"
+tooltip:"Run 3DMax24_Final_BenHayDung.ms"
+(
+    on execute do
+    (
+        try( fileIn @"D:\3dmax_bencgn\3dmax_bencgn\Max BenRemake\P_Scripts\None\3DMax24_Final_BenHayDung.ms" ) catch( messageBox (getCurrentException()) title:"3DMax24_Final_BenHayDung" )
+    )
+)
+
 macroScript Run_CheckSameColorMtl
 category:"BENCGNDEMO"
 buttonText:"Check Same Color Material"
@@ -155,6 +166,8 @@ def inject_cui_menu():
                 menu_bar.removeAction(action)
                 
         bencgn_menu = QtWidgets.QMenu('BENCGNDEMO', main_window)
+        actBenHayDung = bencgn_menu.addAction('3DMax24_Final_BenHayDung')
+        actBenHayDung.triggered.connect(lambda: pymxs.runtime.macros.run('BENCGNDEMO', 'Run_3DMax24_Final_BenHayDung'))
         
         act1 = bencgn_menu.addAction('Check Same Color Mtl')
         act1.triggered.connect(lambda: pymxs.runtime.macros.run('BENCGNDEMO', 'Run_CheckSameColorMtl'))
@@ -225,6 +238,7 @@ QtCore.QTimer.singleShot(2500, inject_cui_menu)
             
             -- Create new SubMenu
             local newMenu = menuMan.createMenu menuName
+            local itemBenHayDung = menuMan.createActionItem "Run_3DMax24_Final_BenHayDung" "BENCGNDEMO"
             local item1 = menuMan.createActionItem "Run_CheckSameColorMtl" "BENCGNDEMO"
             local item2 = menuMan.createActionItem "Run_IDMaterial" "BENCGNDEMO"
             local sep1 = menuMan.createSeparatorItem()
@@ -239,6 +253,7 @@ QtCore.QTimer.singleShot(2500, inject_cui_menu)
             local item11 = menuMan.createActionItem "Run_BenCGN_Arnold_AO_Max" "BENCGNDEMO"
             local item12 = menuMan.createActionItem "Run_BenCGN_Map_Baker" "BENCGNDEMO"
             
+            newMenu.addItem itemBenHayDung -1
             newMenu.addItem item1 -1
             newMenu.addItem item2 -1
             newMenu.addItem sep1 -1
