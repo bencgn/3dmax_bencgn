@@ -19,7 +19,6 @@ class DeleteFaceByNormalUI(QtWidgets.QDialog):
         super(DeleteFaceByNormalUI, self).__init__(parent)
         self.setWindowTitle("Delete Face by Normal Direction")
         self.setMinimumWidth(300)
-        self.setWindowFlags(self.windowFlags() | QtCore.Qt.WindowStaysOnTopHint)
         
         self.init_ui()
         
